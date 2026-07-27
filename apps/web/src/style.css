@@ -6587,3 +6587,75 @@ dialog.panel::backdrop {
     bottom: max(44px, calc(env(safe-area-inset-bottom, 0px) + 44px));
   }
 }
+
+/* ════════ data_scrape legibility pass (devlog 0158) ════════
+   Owner ask: bigger text + a distinct visual identity per UI element class
+   so sections read apart at a glance. Scoped to .scrape-panel; appended
+   last so the bumps win the cascade on every breakpoint. */
+.scrape-panel .panel-section-title {
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed rgba(140, 200, 170, 0.28);
+}
+.scrape-panel .panel-key {
+  font-size: 13px;
+}
+.scrape-panel .panel-stub {
+  font-size: 12px;
+  line-height: 1.55;
+}
+.scrape-panel .scrape-hint {
+  font-size: 11px;
+}
+.scrape-panel .scrape-mini {
+  font-size: 13px;
+  padding: 7px 12px;
+  letter-spacing: 0.06em;
+}
+.scrape-panel .scrape-tabbtn {
+  font-size: 13px;
+}
+.scrape-panel .scrape-hud-name,
+.scrape-panel .scrape-hud-glyph {
+  font-size: 14px;
+}
+.scrape-panel .scrape-hud-val {
+  font-size: 14px;
+  font-weight: 700;
+}
+/* Per-section identity: tinted left rail + faint wash so the buffer,
+   converters, trade, bots and prestige zones are instantly tellable. */
+.scrape-panel .scrape-hud {
+  border-left: 3px solid #84d8a4;
+  background: rgba(132, 216, 164, 0.05);
+  padding-left: 10px;
+}
+.scrape-panel .scrape-tabulate {
+  border-left: 3px solid #6cf0ff;
+  background: rgba(108, 240, 255, 0.05);
+  padding-left: 10px;
+}
+.scrape-panel .scrape-tabulate .scrape-mini.is-ready {
+  border-color: #6cf0ff;
+  color: #bdf6ff;
+}
+.scrape-panel .scrape-trade {
+  border-left: 3px solid #ffd860;
+  background: rgba(255, 216, 96, 0.05);
+  padding-left: 10px;
+}
+.scrape-panel .scrape-trade .scrape-mini.is-ready {
+  border-color: #ffd860;
+  color: #ffe9a8;
+}
+.scrape-panel .scrape-bots {
+  border-left: 3px solid #b07cff;
+  background: rgba(176, 124, 255, 0.05);
+  padding-left: 10px;
+}
+.scrape-panel .scrape-prestige {
+  border-left: 3px solid #ff9450;
+  background: rgba(255, 148, 80, 0.05);
+  padding-left: 10px;
+}
