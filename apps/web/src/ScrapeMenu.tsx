@@ -763,7 +763,7 @@ function ScrapePanel({ initialView, onClose }: ScrapePanelProps): JSX.Element {
   const [verb, setVerb] = useState<Verb>('SCRAPE');
   const [pressed, setPressed] = useState(false);
   const [holding, setHolding] = useState(false);
-  const [gain, setGain] = useState<{ n: number; k: number } | null>(null);
+  const [gain, setGain] = useState<{ n: number; k: number; gx: number; gs: number } | null>(null);
   const [view, setView] = useState<View>(initialView);
   const [closing, setClosing] = useState(false);
   const [lbOpen, setLbOpen] = useState(false);
@@ -870,25 +870,13 @@ function ScrapePanel({ initialView, onClose }: ScrapePanelProps): JSX.Element {
     const g = scrapeYield();
     scrape();
     scLadderDrain();
-    // Per-tap variance (manual + auto): small offset + very slight scale so
-    // every hit feels alive. Written as CSS vars via ref — no re-render.
+    // One-shot feathered green border pulse on every tap (retrigger by
+    // toggling the class off/on across a frame).
     if (!REDUCED_MOTION) {
-      const el = scrapeBtnRef.current;
-      if (el) {
-        const jx = (Math.random() * 2 - 1) * 4; // ±4px
-        const jy = (Math.random() * 2 - 1) * 3; // ±3px
-        const js = 1 + (Math.random() * 2 - 1) * 0.03; // ±3%
-        el.style.setProperty('--jx', `${jx.toFixed(1)}px`);
-        el.style.setProperty('--jy', `${jy.toFixed(1)}px`);
-        el.style.setProperty('--js', js.toFixed(3));
-      }
-      // One-shot feathered green border pulse on every tap (retrigger by
-      // toggling the class off/on across a frame).
       const b = borderRef.current;
       if (b) {
         b.classList.remove('is-tap');
-        // force reflow so the animation restarts
-        void b.offsetWidth;
+        void b.offsetWidth; // force reflow so the animation restarts
         b.classList.add('is-tap');
       }
     }
@@ -896,7 +884,12 @@ function ScrapePanel({ initialView, onClose }: ScrapePanelProps): JSX.Element {
       setPressed(true);
       after(140, () => setPressed(false));
     }
-    setGain((p) => ({ n: g, k: (p?.k ?? 0) + 1 }));
+    // Per-appearance variance lives on the floating "+x" number (NOT the
+    // button): a small horizontal origin offset + very slight scale so each
+    // pop feels alive. The button stays put. Reduced-motion → no wiggle.
+    const gx = REDUCED_MOTION ? 0 : (Math.random() * 2 - 1) * 14; // ±14px
+    const gs = REDUCED_MOTION ? 1 : 1 + (Math.random() * 2 - 1) * 0.16; // ±16%
+    setGain((p) => ({ n: g, k: (p?.k ?? 0) + 1, gx, gs }));
   };
   // Latest-closure ref so interval ticks (hold/auto) never go stale and the
   // effect needs no changing deps — same pattern as closeRef above.
@@ -1089,7 +1082,16 @@ function ScrapePanel({ initialView, onClose }: ScrapePanelProps): JSX.Element {
               </button>
               {hasHoldScrape() && <span className="scrape-hint">hold to repeat</span>}
               {gain && (
-                <span key={gain.k} className="scrape-gain">
+                <span
+                  key={gain.k}
+                  className="scrape-gain"
+                  style={
+                    {
+                      '--gx': `${gain.gx.toFixed(1)}px`,
+                      '--gs': gain.gs.toFixed(3),
+                    } as React.CSSProperties
+                  }
+                >
                   +{gain.n}
                 </span>
               )}
