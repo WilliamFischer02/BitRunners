@@ -803,6 +803,7 @@ function ScrapePanel({ initialView, onClose }: ScrapePanelProps): JSX.Element {
   };
   const timers = useRef<number[]>([]);
   const holdTimer = useRef<number | null>(null);
+  const scrapeBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => subscribeEconomy(() => setEco({ ...getEconomy() })), []);
 
@@ -869,6 +870,28 @@ function ScrapePanel({ initialView, onClose }: ScrapePanelProps): JSX.Element {
     const g = scrapeYield();
     scrape();
     scLadderDrain();
+    // Per-tap variance (manual + auto): small offset + very slight scale so
+    // every hit feels alive. Written as CSS vars via ref — no re-render.
+    if (!REDUCED_MOTION) {
+      const el = scrapeBtnRef.current;
+      if (el) {
+        const jx = (Math.random() * 2 - 1) * 4; // ±4px
+        const jy = (Math.random() * 2 - 1) * 3; // ±3px
+        const js = 1 + (Math.random() * 2 - 1) * 0.03; // ±3%
+        el.style.setProperty('--jx', `${jx.toFixed(1)}px`);
+        el.style.setProperty('--jy', `${jy.toFixed(1)}px`);
+        el.style.setProperty('--js', js.toFixed(3));
+      }
+      // One-shot feathered green border pulse on every tap (retrigger by
+      // toggling the class off/on across a frame).
+      const b = borderRef.current;
+      if (b) {
+        b.classList.remove('is-tap');
+        // force reflow so the animation restarts
+        void b.offsetWidth;
+        b.classList.add('is-tap');
+      }
+    }
     if (pop) {
       setPressed(true);
       after(140, () => setPressed(false));
@@ -879,6 +902,7 @@ function ScrapePanel({ initialView, onClose }: ScrapePanelProps): JSX.Element {
   // effect needs no changing deps — same pattern as closeRef above.
   const scrapeRef = useRef(doScrape);
   scrapeRef.current = doScrape;
+  const borderRef = useRef<HTMLDivElement>(null);
 
   const stopHold = (): void => {
     if (holdTimer.current !== null) {
@@ -1024,6 +1048,17 @@ function ScrapePanel({ initialView, onClose }: ScrapePanelProps): JSX.Element {
           </div>
         </header>
 
+        {/* Feathered analog-glitch green screen border. Pulses on each tap
+            (is-tap, imperatively retriggered) and, while holding / auto-
+            tapping, runs a slow strobe of green shades + opacity (is-hold).
+            pointer-events none; sits below the panel chrome so exit buttons
+            + controls stay above it. */}
+        <div
+          ref={borderRef}
+          className={`scrape-screen-border${holding || autoOn ? ' is-hold' : ''}`}
+          aria-hidden="true"
+        />
+
         <ScrapeTutorial eco={eco} view={view} />
 
         {view === 'scrape' && (
@@ -1041,6 +1076,7 @@ function ScrapePanel({ initialView, onClose }: ScrapePanelProps): JSX.Element {
                 aria-hidden="true"
               />
               <button
+                ref={scrapeBtnRef}
                 type="button"
                 className={pressed ? 'scrape-btn is-pressed' : 'scrape-btn'}
                 onClick={() => doScrape(true)}
