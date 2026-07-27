@@ -890,6 +890,18 @@ function ScrapePanel({ initialView, onClose }: ScrapePanelProps): JSX.Element {
 
   // Hold-to-scrape (Path 2 unlock): press-and-hold repeats while held. A quick
   // tap is handled by onClick, so a fast tap stays a single scrape.
+  // Sustained pull for the ladder conversions (owner ask, devlog 0158): the
+  // same hold-to-repeat the SCRAPE button has, applied per tier button. One
+  // shared timer — only one hold can be active at a time, and stopHold()
+  // clears whichever is running. Gated on the same Path-2 unlock as scrape.
+  const onTabHoldDown = (from: RefinableTier): void => {
+    if (!hasHoldScrape() || holdTimer.current !== null) return;
+    setHolding(true);
+    holdTimer.current = window.setInterval(() => {
+      if (tabulate(from)) flash('TABULATING');
+    }, HOLD_MS);
+  };
+
   const onScrapeDown = (): void => {
     if (!hasHoldScrape() || holdTimer.current !== null) return;
     setHolding(true);
@@ -1054,8 +1066,9 @@ function ScrapePanel({ initialView, onClose }: ScrapePanelProps): JSX.Element {
               </button>
             </div>
 
-            <section className="panel-section">
+            <section className="panel-section scrape-tabulate">
               <div className="panel-section-title">$ tabulate</div>
+              {hasHoldScrape() && <div className="scrape-hint">hold any conversion to repeat</div>}
               {TIER_STEPS.map((t) => {
                 const ready = canTabulate(t.from);
                 return (
@@ -1066,6 +1079,10 @@ function ScrapePanel({ initialView, onClose }: ScrapePanelProps): JSX.Element {
                       className={ready ? 'scrape-mini is-ready' : 'scrape-mini'}
                       disabled={!ready}
                       onClick={() => onTabulate(t.from)}
+                      onPointerDown={() => onTabHoldDown(t.from)}
+                      onPointerUp={stopHold}
+                      onPointerLeave={stopHold}
+                      onPointerCancel={stopHold}
                     >
                       {`[ ${STEP} → 1 ]`}
                     </button>
