@@ -3224,9 +3224,6 @@ dialog.panel::backdrop {
 }
 /* double-wide, lightly isometric placeholder button (full ASCII render later) */
 .scrape-btn {
-  --jx: 0px;
-  --jy: 0px;
-  --js: 1;
   appearance: none;
   width: 100%;
   max-width: 320px;
@@ -3727,6 +3724,8 @@ dialog.panel::backdrop {
   position: relative;
 }
 .scrape-gain {
+  --gx: 0px;
+  --gs: 1;
   position: absolute;
   top: 6px;
   left: 50%;
@@ -3742,14 +3741,15 @@ dialog.panel::backdrop {
 @keyframes scrape-gain-rise {
   0% {
     opacity: 0;
-    transform: translate(-50%, 8px);
+    transform: translate(calc(-50% + var(--gx)), 8px) scale(calc(var(--gs) * 0.9));
   }
   20% {
     opacity: 1;
+    transform: translate(calc(-50% + var(--gx)), 0px) scale(var(--gs));
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -34px);
+    transform: translate(calc(-50% + var(--gx) * 0.4), -34px) scale(var(--gs));
   }
 }
 .scrape-panel--out {
